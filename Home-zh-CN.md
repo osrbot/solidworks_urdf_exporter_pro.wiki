@@ -1,77 +1,52 @@
-# SolidWorks to URDF Exporter Wiki
+# SW2URDF Wiki
 
 **简体中文** | [English](Home)
 
-这是 OSRBot 维护分支的详细用户与维护文档。项目入口、支持范围和致谢见
-[README](https://github.com/osrbot/solidworks_urdf_exporter_pro/blob/master/README.md)。
+SW2URDF 是社区维护的 SolidWorks 机器人模型导出插件。它把装配体中的 Link、Joint、坐标系、
+质量、碰撞和外观整理成 ROS、OpenUSD 或 MuJoCo 可以继续使用的文件。
 
-## 为什么需要这个维护分支
+项目地址：<https://github.com/osrbot/solidworks_urdf_exporter_pro>
 
-上游导出器提供了原始插件和 URDF 导出管线。本维护分支的目的不是重新打包历史二进制文件，
-而是补齐生产使用中长期存在的工程缺口：
+## 为什么使用
 
-- Link 树现在具备事务化编辑、v1.5 配置持久化、恢复草稿，以及覆盖预览和重开流程的严格校验。
-- 质量、COM 和惯性统一使用显式单位及零件/装配体坐标转换路线，并执行边界、物理张量和 API
-  主惯量校验。
-- 碰撞策略按 Link 局部拟合、在 SolidWorks 中预览，并记录所有回退，从而区分请求策略和实际
-  导出结果。
-- 维护流程增加确定性 Link 自动配色、简体中文 UI、导出进度、校验报告和可复现的 Draft-only
-  安装包发布管线。
+- 减少手工整理层级、坐标系、网格路径、质量和惯性的重复工作。
+- 支持深层组件、同名或中文参考几何，并要求用户确认 Joint 的真实含义。
+- 导出前可以检查惯性和预览 Collision，错误信息与报告也更容易定位问题。
+- 除 ROS 1 外，还能导出 ROS 2、OpenUSD 和 MuJoCo MJCF。
+- Link、Joint、惯性、碰撞和外观分区配置，长路径显示和页面切换更适合复杂装配体。
 
-本分支保留上游历史、作者署名和 MIT 许可证。按日期整理的变更与提交证据见
-[Changelog](https://github.com/osrbot/solidworks_urdf_exporter_pro/blob/master/CHANGELOG.md)。
+## 先看哪一页
 
-## 项目定位
+- 第一次使用：[快速开始](Quick-Start-zh-CN)
+- 安装和升级：[安装](Installation-zh-CN)
+- Link 层级与保存：[Link 树](Link-Tree-zh-CN)
+- 关节类型、坐标系和约束：[Joint 属性](Joint-zh-CN)
+- 质量、质心与惯性：[惯性](Inertia-zh-CN)
+- 碰撞策略与预览：[碰撞](Collision-zh-CN)
+- 颜色与自动配色：[外观](Appearance-zh-CN)
+- 输出选择与导出：[模型与导出](Export-zh-CN)
+- USD 文件与使用：[OpenUSD](OpenUSD-zh-CN)
+- MuJoCo 文件与使用：[MuJoCo MJCF](MJCF-zh-CN)
+- 导出失败：[问题排查](Troubleshooting-zh-CN)
 
-该插件运行在 Windows x64 SolidWorks 中，将装配体中的 Link、Joint、坐标系、质量属性、
-Visual 和 Collision 配置导出为 URDF，并生成对应的 ROS1/ROS2 描述包。
+## 可以导出什么
 
-它坚持三个边界：
+| 目标 | 交付目录 | 主要内容 |
+| --- | --- | --- |
+| ROS 1 | `ROS1/<package>` | URDF、网格、配置和报告 |
+| ROS 2 | `ROS2/<package>` | URDF、网格、配置和报告 |
+| OpenUSD | `USD/<package>` | `robot.usd`、几何依赖、名称映射和报告 |
+| MuJoCo MJCF | `MuJoCo/<robot>` | `robot.xml`、`scene.xml`、网格资产、名称映射和报告 |
 
-- `visual` 服务渲染和识别，目标是外观与几何可辨识。
-- `collision` 服务接触求解，目标是尽量简单且保留任务相关接触形状。
-- `inertial` 服务动力学，目标是尽可能真实地保存质量、质心和惯性张量。
+四个目标可以独立选择，但至少选择一个。OpenUSD 不要求本机安装 Isaac Sim 或填写版本；
+MJCF 输出机器人模型，不生成控制器、任务或强化学习工程。导出后仍要在实际目标软件中检查
+坐标、碰撞、惯性和运动方向。
 
-Collision 策略不会重算或替换 Inertial。SolidWorks 中的临时碰撞体和等效惯性体用于检查，
-正式导出结果以 URDF、`mesh_manifest.csv` 和 `inertial_validation.csv` 为准。
+## 提问与贡献
 
-## 文档导航
-
-- [Installation](Installation)：安装、升级与版本边界
-- [Quick Start](Quick-Start)：从 SolidWorks 装配体到 ROS 包
-- [Link Tree](Link-Tree)：层级、事务编辑、持久化与恢复
-- [Inertia](Inertia)：坐标系、单位、符号和物理校验
-- [Collision](Collision)：碰撞策略、预览和回退
-- [Troubleshooting](Troubleshooting)：按症状排查
-- [Contributing](Contributing)：开发、测试与问题报告
-- [Release Process](Release-Process)：可追溯安装包与人工发布门禁
-
-## 输出结果
-
-一次完整导出生成 `ROS1/<package>` 和 `ROS2/<package>`，并包含：
-
-- `urdf/`：URDF 模型；
-- `meshes/`：Visual/Collision 网格；
-- `config/export_report.md`：导出健康摘要与回退信息；
-- `config/inertial_validation.csv`：逐 Link 惯性校验；
-- `config/mesh_manifest.csv`：逐 Link 网格和碰撞策略记录。
-
-## 支持与证据边界
-
-- 历史最低要求为 SolidWorks 2018 SP5。
-- 当前维护和 Live API 验证重点是 SolidWorks 2023。
-- Live 测试覆盖 SolidWorks 2023 不代表每个版本和 Service Pack 都已验证。
-- 软件依据 MIT License 按原样提供；进入生产仿真前必须在目标求解器中复核。
-
-## 致谢
-
-- 原项目：[ros/solidworks_urdf_exporter](https://github.com/ros/solidworks_urdf_exporter)
-- 原作者及历史维护者：Stephen Brawner
-- 原 README 记录的历史支持者：PickNik Consulting、Verb Surgical、Open Robotics、Willow Garage
-- 3DXML 贡献：Kento Matsuo 及提交 `22cb778` 记录的贡献者
-- 当前维护者：`kitso666 <kitso@osrbot.com>`
-- 惯性理论参考：Winter，
-  [掌握 URDF 中的惯性张量：从 SolidWorks 到强化学习机器人的关键一步](https://zhuanlan.zhihu.com/p/1887859297221845818)
-
-参考文章帮助解释以质心为原点的张量、输出坐标系和惯性积记号陷阱；插件实际使用的 API 路径、
-代码、测试与导出报告才是当前实现行为的事实来源。
+- 问题反馈：<https://github.com/osrbot/solidworks_urdf_exporter_pro/issues>
+- 贡献代码与文档：[参与贡献](Contributing-zh-CN)
+- 当前维护分支贡献者：[kitso666](https://github.com/kitso666)、
+  [W472351926](https://github.com/W472351926)、[dajianli](https://github.com/dajianli)、
+  [sunmaxwll](https://github.com/sunmaxwll)
+- 完整记录：[贡献者名单](https://github.com/osrbot/solidworks_urdf_exporter_pro/blob/master/CONTRIBUTORS.md)

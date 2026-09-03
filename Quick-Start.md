@@ -28,6 +28,7 @@ Open `Tools > Export as URDF`:
 - on first use, choose `Start tutorial`, `Skip once`, or `Do not remind`;
 - reopen the tutorial later from `Tools > URDF Export Tutorial`;
 - edit hierarchy through the PropertyManager, free canvas, or Markdown-style Outline;
+- new Links receive generated Joint names but remain without a selected Joint type until you choose one;
 - bind each component to one Link only; do not assign both a parent component and its child geometry
   to different Links.
 
@@ -36,14 +37,21 @@ Open `Tools > Export as URDF`:
 For every non-root Link, check:
 
 - Joint name;
-- canonical type: `fixed`, `revolute`, `continuous`, `prismatic`, `floating`, or `planar`;
+- type: `fixed`, `revolute`, `continuous`, `prismatic`, `floating`, or `planar`;
 - parent and child Link;
 - Origin and Axis;
 - Limit and Dynamics;
 - optional Mimic relationship.
 
-`Automatically Detect` is an exporter configuration state, not a legal final URDF Joint type. It
-must resolve to a canonical type before export.
+Choose explicit Joint types for STEP, imported, or fixed assemblies. `Automatically Detect` means
+“try SolidWorks Mate detection” and is only suitable for a native movable assembly with correct
+Mates; it is not a legal final URDF Joint type. Zero remaining DOFs may mean fixed, fully
+constrained, or missing Mate semantics, so it is not automatically mapped to `fixed`. Choose an
+explicit type before export.
+After selecting `Automatically Detect`, press Next to run the assist for those Joints. The result is
+filled as a provisional, blocked suggestion. Open every suggested Joint, explicitly select its final
+type, and enter required limits. A single rotational DOF is displayed as `continuous` because CAD
+motion alone cannot distinguish it from a bounded `revolute` Joint.
 
 ## 5. Validate Inertia
 
@@ -66,19 +74,30 @@ must resolve to a canonical type before export.
 
 ## 7. Export
 
-Set the ROS package name and destination, then export ROS1/ROS2 packages. The progress window remains
-above SolidWorks and blocks export re-entry. The completion summary reports changed file count,
-total size, elapsed time, and output root.
+Select at least one concrete deliverable:
+
+- **ROS 1 package**: legacy URDF package under `ROS1/<package>`;
+- **ROS 2 package**: modern description package under `ROS2/<package>`;
+- **OpenUSD robot asset**: portable USD stage under `USD/<package>`;
+- **MuJoCo MJCF model**: MJCF model under `MuJoCo/<robot>`.
+
+ROS targets use the package metadata and maintained ROS/Gazebo combination shown by the UI. USD and
+MJCF require STL geometry. They do not require an Isaac installation, Isaac/Isaac Lab version,
+actuator profile, or user-provided controller file. At least one target must be selected. The
+progress window remains above SolidWorks and blocks export re-entry.
 
 ## 8. Inspect the Result
 
 Review:
 
-1. `config/export_report.md`: summary, failures, and collision fallbacks;
-2. `config/inertial_validation.csv`: mass, COM, tensor, and errors;
-3. `config/mesh_manifest.csv`: requested/effective strategy, files, and mesh records;
-4. Visual, Collision, Inertia, COM, axes, and Joint motion in a URDF viewer, MuJoCo, Isaac Sim, or
-   the intended solver.
+1. Common: `<export-root>/export_report.md` for the exporter summary;
+2. ROS: `config/export_report.md`, `config/inertial_validation.csv`, and
+   `config/mesh_manifest.csv` inside each selected package;
+3. OpenUSD: `robot.usd`, `name_map.json`, and `export_report.json` under `USD/<package>`;
+4. MJCF: `robot.xml`, `scene.xml`, `name_map.json`, and `export_report.json` under
+   `MuJoCo/<robot>`;
+5. Visual, Collision, Inertia, COM, axes, and Joint motion in the actual target application.
 
-A successful export means the exporter checks and file transaction completed. It does not replace
-task-specific simulator validation.
+A successful export means that the files were created and passed basic structural checks. It does
+not replace final testing in the target application or configure controllers, contacts, tasks, or
+reinforcement learning for the user.

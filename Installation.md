@@ -12,17 +12,15 @@
 4. Run the x64 installer as administrator and select English or Simplified Chinese.
 5. Restart SolidWorks and open `Tools > Export as URDF`.
 
-The default target is `SolidWorks Corp\SolidWorks\URDFExporter` under 64-bit Program Files. The
-installer registers the add-in with 64-bit .NET `RegAsm.exe /codebase`. The uninstaller removes COM
-registration only when the current `CodeBase` still belongs to that installation directory, so an
-older uninstaller cannot unregister a newer installation.
+Exporting OpenUSD or MJCF does not require Isaac Sim, Isaac Lab, or MuJoCo on the Windows CAD
+workstation.
 
 ## Upgrade
 
 - Close SolidWorks before upgrading.
 - The installer remembers a previously selected install directory.
-- Readable legacy assembly configurations load through the compatibility path and upgrade to v1.5
-  only after a later formal save succeeds.
+- Very old community configurations identify objects only by name. Recreate the configuration after
+  upgrading and review deep components, coordinate systems, and axes.
 - Validate Link Tree, frames, inertia, and collision previews on a non-production assembly before
   upgrading production workflows.
 
@@ -31,7 +29,7 @@ older uninstaller cannot unregister a newer installation.
 | Item | Current evidence |
 | --- | --- |
 | OS and architecture | Windows x64 |
-| Target framework | .NET Framework 4.5.2 |
+| Target framework | .NET Framework 4.8 |
 | Historical minimum SolidWorks | 2018 SP5 |
 | Current Live API verification focus | SolidWorks 2023 |
 

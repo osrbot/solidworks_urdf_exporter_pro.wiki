@@ -12,15 +12,13 @@
 4. 以管理员身份运行 x64 安装器，选择 English 或简体中文。
 5. 启动 SolidWorks，从 `Tools > Export as URDF` 打开导出器。
 
-安装器默认安装到 64 位 Program Files 下的
-`SolidWorks Corp\SolidWorks\URDFExporter`，通过 64 位 .NET `RegAsm.exe /codebase` 注册插件。
-卸载器只在当前安装目录仍拥有对应 COM `CodeBase` 时执行注销，避免旧安装器破坏较新的安装。
+导出 OpenUSD 或 MJCF 不要求这台 Windows CAD 工作站安装 Isaac Sim、Isaac Lab 或 MuJoCo。
 
 ## 升级
 
 - 升级前关闭 SolidWorks。
 - 安装器保留用户选择过的安装目录。
-- 保存于装配体中的旧配置可由当前读入器读取，并在后续正式保存时升级为 v1.5。
+- 很早的社区版配置只按名称识别对象，升级后建议重新创建配置并逐项检查深层组件、坐标系和轴。
 - 升级后先用非生产装配体验证 Link Tree、坐标系、惯性和碰撞预览，再处理生产模型。
 
 ## 支持范围
@@ -28,7 +26,7 @@
 | 项目 | 当前事实 |
 | --- | --- |
 | OS/架构 | Windows x64 |
-| 目标框架 | .NET Framework 4.5.2 |
+| 目标框架 | .NET Framework 4.8 |
 | 历史最低 SolidWorks | 2018 SP5 |
 | 当前 Live API 验证重点 | SolidWorks 2023 |
 
